@@ -43,7 +43,13 @@ Generic installer (requires Node.js/npm and compatible host; not yet verified in
 npx -y skills add LukeSF-Create/ai-performance-analyst --skill ai-performance-analyst
 ```
 
+The optional third-party Skills CLI collects anonymous installation telemetry; to opt out on macOS/Linux, prefix the install command with `DISABLE_TELEMETRY=1`. See the [installer's telemetry documentation](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry). Manual installation does not require the installer.
+
 Python 3.9+ is required for both editions. The Skill uses the same transparent local engine as the standalone edition, not a separately trained model. All included examples are fictional. Keep actual input and outputs local, never submit private data to GitHub issues. Results are recommendations requiring human review, not forecasts or causal claims.
+
+## Beta testing and feedback
+
+Try the fictional demo in any edition and share setup friction, missing metrics, or suggestions via the [beta feedback template](https://github.com/LukeSF-Create/ai-performance-analyst/issues/new?template=beta-feedback.md). GitHub issues are public: please never include private CSVs, credentials, confidential screenshots or customer identities.
 
 ## 中文快速说明
 Agent 图形版：下载代码后运行 `python3 app.py`，浏览器即会打开本地工作台，可以上传聚合 CSV、查看报告或选择虚构演示。默认不联网。可选 AI 解读需要用户自带 API Token，先确认准确的聚合摘要及目标 HTTPS API，再授权发送一次；服务商有可能收费及保留请求数据。CLI 版仍可直接运行示例脚本，输出 HTML 和 JSON。Skill 版：将完整 Skill 文件夹安装到支持 Skills 的 AI 助手，再上传授权的汇总 CSV，用自然语言指定比较周期和运营模式，助手调用本地脚本并解释报告。未知目标与归因口径应明确标注，不应自行猜测。

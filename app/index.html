@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="local-session" content="__SESSION_TOKEN__">
+<title>AI Performance Analyst · Local workspace</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside>
+<div class="brand"><div class="mark" aria-hidden="true">PA</div><div><strong>Performance Analyst</strong><span>LOCAL WORKSPACE</span></div></div>
+<div class="privacy-pill"><span class="dot"></span> Offline by default</div>
+<nav aria-label="Workflow"><a href="#setup"><b>01</b> Configure analysis</a><a href="#results"><b>02</b> Local results</a><a href="#review"><b>03</b> Optional AI review</a></nav>
+<div class="side-note"><strong>Private by design</strong><p>Your CSV is processed on this computer. No telemetry, login or cloud request is required.</p><p>External review is separate, optional, and only runs after your explicit approval.</p></div>
+<div class="version">READ-ONLY · V1.5.2</div>
+</aside>
+<main>
+<header class="hero"><div><div class="overline">INDEPENDENT PAID MEDIA ANALYSIS</div><h1>Find the next decision.</h1><p>Weighted performance metrics, historical comparisons and actionable checks with no advertising-account access.</p></div><div class="hero-badge">NO ACCOUNT ACCESS<br><span>Human review required</span></div></header>
+
+<section id="setup" class="panel">
+<div class="section-head"><div><div class="step">01 / CONFIGURE</div><h2>Start with your data</h2><p>Upload a canonical aggregate CSV. Campaign identifiers are replaced locally before reporting.</p></div><button id="demo" class="secondary">Load fictional demo</button></div>
+<div class="form-grid">
+<label>Analysis type<select id="kind"><option value="quick">Quick audit · up to 30 days</option><option value="history">Historical review · up to 3 years</option></select></label>
+<label>Currency<input id="currency" value="USD" maxlength="3" autocomplete="off" aria-describedby="currencyHelp"><small id="currencyHelp">One consistent currency per file.</small></label>
+</div>
+<label class="filebox"><span>Campaign CSV <b id="fileName">No file selected</b></span><input type="file" id="csv" accept=".csv,text/csv"><small id="schema">Required: date, campaign, impressions, clicks, spend, conversions.</small><small>5 MiB limit; UTF-8 comma-separated file. No login credentials or lead-level personal information.</small></label>
+<div id="quickSettings" class="form-grid">
+<label>Decision priorities<select id="mode"><option>Balanced</option><option>Aggressive Growth</option><option>Cost Control</option></select></label>
+<label>Comparison days (each)<input id="window" type="number" min="1" max="15" value="7"></label>
+<label>Target CPA (optional)<input id="targetCPA" type="number" min="0" step="any" placeholder="Unknown"></label>
+<label>Target ROAS (optional)<input id="targetROAS" type="number" min="0" step="any" placeholder="Unknown"></label>
+</div>
+<div id="historySettings" hidden>
+<div class="form-grid">
+<label>Reporting timezone (IANA)<input id="timezone" value="UTC" placeholder="America/New_York"></label>
+<label>Analysis cutoff (ISO-8601 with offset)<input id="asOf" autocomplete="off" placeholder="2025-04-01T00:00:00+00:00"></label>
+<label>Conversion maturity lag (days)<input id="lag" type="number" min="0" max="365" placeholder="Required"><small>Use the actual reporting lag, not a guess.</small></label>
+<label>Minimum primary conversions<input id="minCV" type="number" min="1" step="any" value="10"></label>
+<label>Training days<input id="train" type="number" min="3" max="365" value="14"></label>
+<label>Outcome days<input id="horizon" type="number" min="1" max="365" value="7"></label>
+<label>Operation comparison days<input id="eventWindow" type="number" min="1" max="365" value="7"></label>
+</div>
+<label class="filebox compact"><span>Operation log (optional)<b>Local-only evidence</b></span><input type="file" id="operations" accept=".csv,text/csv"><small>date, account, campaign_id, operation_time, field, before, after. Optional available_at.</small></label>
+</div>
+<div class="actions"><button id="run" class="primary">Run local analysis</button><button id="clear" class="quiet">Clear session</button><span id="runStatus" role="status" aria-live="polite">Waiting for data.</span></div>
+</section>
+
+<section id="results" class="panel">
+<div class="section-head"><div><div class="step">02 / REPORT</div><h2>Analysis overview</h2><p id="resultSubtitle">Once you run an analysis, the metrics and report appear here.</p></div><div class="download-group" id="downloads"></div></div>
+<div id="resultEmpty" class="empty"><div class="empty-icon">01</div><h3>Ready when you are</h3><p>Use the demo for a private walkthrough or upload your own aggregate CSV.</p></div>
+<div id="resultBody" hidden><div id="cards" class="kpi-grid"></div><div id="summary"></div></div>
+</section>
+
+<section id="review" class="panel">
+<div class="section-head"><div><div class="step">03 / OPTIONAL</div><h2>AI interpretation</h2><p>Bring your own API credentials. Local analysis does not need an AI provider.</p></div><span class="privacy-pill neutral">Off until approved</span></div>
+<div class="notice"><strong>BYOK review leaves your computer.</strong> When approved, we send the exact previewed aggregate JSON and your token to the HTTPS provider you choose. We exclude raw CSV rows, campaign/account IDs and operation values. Aggregated performance can still be confidential. Your provider may log, retain or charge for the request; check its policies. No automatic calls, analytics or local token storage.</div>
+<div class="form-grid">
+<label>API protocol<select id="provider"><option value="openai_compatible">OpenAI-compatible chat completions</option><option value="anthropic">Anthropic Messages</option></select></label>
+<label>Model identifier<input id="model" placeholder="Your provider's model ID" autocomplete="off"></label>
+<label class="wide">HTTPS API endpoint<input id="endpoint" type="url" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="off"><small>Enter the full HTTPS endpoint; redirects and private endpoints are refused.</small></label>
+</div>
+<button id="makePreview" class="secondary" disabled>Preview exact outbound request</button>
+<div id="previewPanel" hidden>
+<h3>Review the request before sending</h3>
+<p id="endpointPreview" class="mono"></p>
+<textarea id="payload" readonly rows="12" aria-label="Exact JSON request body"></textarea>
+<p class="subtle">The authentication header will contain your token. The request body above is the exact body, including the analysis instructions and minimized metrics.</p>
+<label>API token (used once)<input id="apiToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Enter token only when ready"></label>
+<label class="check"><input type="checkbox" id="consent">I have reviewed this exact payload and authorize one request to the specified provider, subject to its charges and retention policies.</label>
+<button id="sendReview" class="primary" disabled>Send one approved AI request</button>
+</div>
+<p id="aiStatus" role="status" aria-live="polite" class="subtle"></p>
+<pre id="aiResult" class="ai-output" hidden></pre>
+</section>
+<footer>Local, transparent and read-only. Recommendations require human approval. <span>No automatic ad changes.</span></footer>
+</main>
+</div>
+</body>
+</html>
